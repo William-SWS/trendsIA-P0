@@ -1,6 +1,7 @@
 import os
 import sys
 from datetime import date
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -35,10 +36,16 @@ def organizar(anotacoes, chave):	# envia as anotações ao DeepSeek e devolve o 
     return resposta.json()["choices"][0]["message"]["content"]
 
 
+def ler_anotacoes(argumentos):	# lê o arquivo indicado no comando ou, sem ele, o texto colado no terminal
+    if argumentos:
+        return Path(argumentos[0]).read_text(encoding="utf-8")
+    print("Cole suas anotações e finalize com Ctrl+D em uma linha vazia:")
+    return sys.stdin.read()
+
+
 def main():	# lê as anotações no terminal e mostra a lista de tarefas
     load_dotenv()
-    print("Cole suas anotações e finalize com Ctrl+D em uma linha vazia:")
-    anotacoes = sys.stdin.read()
+    anotacoes = ler_anotacoes(sys.argv[1:])
     print("\n" + organizar(anotacoes, os.environ["DEEPSEEK_API_KEY"]))
 
 
