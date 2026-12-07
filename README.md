@@ -132,5 +132,5 @@ HTTPS_PROXY=http://127.0.0.1:9 uv run main.py anotacoes.txt
 
 ## Vídeo e relatório
 
-- Vídeo de demonstração: **PENDENTE**
+- Vídeo de demonstração: https://youtu.be/p-NMpc7kqQQ
 - Relatório de execução: [RELATORIO_EXECUCAO.md](RELATORIO_EXECUCAO.md)

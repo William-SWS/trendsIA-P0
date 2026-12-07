@@ -101,4 +101,4 @@ A instalação não revelou erro no código. Sem nenhuma chave configurada, o pr
 
 ## Vídeo
 
-**PENDENTE**
+https://youtu.be/p-NMpc7kqQQ
