@@ -15,6 +15,13 @@ Um estudante que anota recados de aulas e reuniões precisa transformar esse tex
 3. Envia ao DeepSeek (API REST `/chat/completions`, modelo `deepseek-flash`) junto com a data de hoje.
 4. Valida a resposta e mostra a lista.
 
+## Versões
+
+- Python 3.14 (desenvolvido com 3.14.10)
+- requests 2.34.2: chamada à API REST
+- python-dotenv 1.2.4: leitura do `.env`
+- uv (desenvolvido com 0.13.12): ambiente e dependências; versões travadas em `uv.lock`
+
 ## Instalação
 
 Requer [Git](https://git-scm.com/downloads) e [uv](https://docs.astral.sh/uv/getting-started/installation/). O uv baixa o Python 3.14 se ele não estiver instalado e instala as dependências (`requests` e `python-dotenv`).
@@ -38,6 +45,19 @@ uv sync
    ```
 
 O `.env` é ignorado pelo Git. Nunca publique sua chave.
+
+### Parâmetros opcionais
+
+Mudam o comportamento sem alterar o código. Coloque no `.env` ou no ambiente; variáveis já definidas no ambiente têm prioridade sobre o `.env`.
+
+```
+DEEPSEEK_MODEL=deepseek-flash   # modelo
+DEEPSEEK_TEMPERATURE=0.2        # 0 a 2; menor é mais previsível
+DEEPSEEK_MAX_TOKENS=1000        # tamanho máximo da resposta
+DEEPSEEK_TIMEOUT=60             # segundos de espera, até 600
+```
+
+O modo de raciocínio (*thinking*) fica sempre desligado.
 
 ## Execução
 
@@ -68,9 +88,13 @@ Saída obtida em uma execução real em 06/12/2026 (o texto pode variar entre ex
 - [prioridade: baixa] organizar a pasta de downloads (prazo: sem prazo)
 ```
 
+## Registros
+
+Cada execução acrescenta linhas ao arquivo `app.log`, na pasta do projeto: parâmetros usados, quantidade de caracteres da entrada, status HTTP, duração, tokens e mensagem de erro. A chave, as anotações, os caminhos de arquivo e a resposta **não** são gravados. O arquivo é ignorado pelo Git.
+
 ## Erros tratados
 
-O programa encerra com uma mensagem em português (código de saída 1) nestes casos: entrada vazia, arquivo inexistente ou ilegível, chave ausente ou inválida, falta de saldo, excesso de solicitações, serviço indisponível, falha de conexão, timeout (60 s) e resposta vazia ou em formato inesperado.
+O programa encerra com uma mensagem em português (código de saída 1) nestes casos: entrada vazia, arquivo inexistente ou ilegível, chave ausente ou inválida, configuração inválida, falta de saldo, excesso de solicitações, serviço indisponível, falha de conexão, timeout e resposta vazia ou em formato inesperado.
 
 ## Testes
 
@@ -80,7 +104,7 @@ O programa encerra com uma mensagem em português (código de saída 1) nestes c
 uv run python -m unittest -v
 ```
 
-Cobrem validação da entrada, montagem da solicitação, credencial ausente, erros HTTP (incluindo 401), falhas de rede e tratamento da resposta.
+Cobrem validação da entrada, montagem da solicitação, credencial ausente, parâmetros de configuração, conteúdo do registro, erros HTTP (incluindo 401), falhas de rede e tratamento da resposta.
 
 ### Reais
 
@@ -93,7 +117,7 @@ uv run main.py anotacoes.txt
 DEEPSEEK_API_KEY= uv run main.py anotacoes.txt
 # credencial inválida: "Chave de API inválida"
 DEEPSEEK_API_KEY=chave-falsa uv run main.py anotacoes.txt
-# falha de comunicação: "Não consegui conectar ao DeepSeek"
+# falha de comunicação: "Não consegui conectar ao modelo"
 HTTPS_PROXY=http://127.0.0.1:9 uv run main.py anotacoes.txt
 ```
 
@@ -102,6 +126,11 @@ HTTPS_PROXY=http://127.0.0.1:9 uv run main.py anotacoes.txt
 - Só texto: não lê PDF, Word nem imagens.
 - Todo o conteúdo informado é enviado ao DeepSeek. Não use dados pessoais ou sigilosos.
 - O modelo pode errar prioridades e datas. Confira a lista antes de confiar nela.
-- A resposta é limitada a 1000 tokens; listas muito longas são cortadas, com aviso.
+- A resposta é limitada por `DEEPSEEK_MAX_TOKENS` (padrão 1000); listas muito longas são cortadas, com aviso.
 - Não há nova tentativa automática quando o serviço falha.
 - Testado apenas em Linux.
+
+## Vídeo e relatório
+
+- Vídeo de demonstração: **PENDENTE**
+- Relatório de execução: [RELATORIO_EXECUCAO.md](RELATORIO_EXECUCAO.md)
